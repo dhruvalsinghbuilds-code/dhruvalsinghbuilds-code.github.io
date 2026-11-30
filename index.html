@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fix-Ready Accessibility</title>
+<meta name="description" content="Accessibility audits and theme-code fixes for Shopify stores. We fix what accessibility widgets can't reach. Free homepage scan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: deep-navy hero with an annotated store mock-up, then alternating white / mist bands. One committed light look with navy bands (single theme by design). Amber = the "highlighter" that marks problems. */
+:root{
+  color-scheme:light;
+  --navy:#0b1f3a; --navy2:#112c52; --ink:#0f1b2d; --text:#3d4b5f; --paper:#ffffff; --mist:#f1f4f8; --line:#dce3ec;
+  --blue:#1a56db; --blue-ink:#ffffff; --amber:#ffb020; --on-navy:#e9eff7; --on-navy-muted:#b9c7da;
+  --red:#b42318; --green:#18794e;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --radius:14px; --shadow:0 1px 2px rgba(11,31,58,.06),0 12px 32px -12px rgba(11,31,58,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.65 var(--body)}
+.in{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.08;text-wrap:balance;color:inherit}
+h1{font-size:clamp(2.3rem,5.4vw,3.9rem);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(1.75rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:8px}.skip:focus{left:16px;z-index:50;background:var(--paper);color:var(--ink);padding:10px 14px;border-radius:8px}
+.kicker{font:600 .78rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.lead{font-size:1.15rem;color:var(--text);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 1rem/1 var(--body);padding:15px 22px;border-radius:10px;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-amber{background:var(--amber);color:var(--navy)}
+.btn-amber:hover{box-shadow:0 8px 20px -8px rgba(255,176,32,.7)}
+.btn-line{border-color:rgba(233,239,247,.45);color:var(--on-navy)}
+.btn-blue{background:var(--blue);color:var(--blue-ink)}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,31,58,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--navy)}
+.nav .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--on-navy);text-decoration:none;font:800 1.1rem/1 var(--display)}
+.logo svg{flex:none}
+.nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--on-navy-muted);text-decoration:none;font-weight:500;font-size:.95rem}
+.nav ul a:hover{color:var(--on-navy)}
+.nav .btn{padding:11px 16px;font-size:.92rem}
+@media (max-width:860px){.nav ul{display:none}}
+
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#1d4b8f 0%,transparent 60%),var(--navy);color:var(--on-navy);padding-block:64px 88px;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+@media (max-width:940px){.hero .in{grid-template-columns:1fr}}
+.hero .kicker{color:var(--amber)}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,rgba(255,176,32,.55) 62%);padding:0 .08em}
+.hero .lead{color:var(--on-navy-muted);margin-top:20px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.ticks{display:flex;flex-wrap:wrap;gap:10px 22px;margin:30px 0 0;padding:0;list-style:none;color:var(--on-navy-muted);font-size:.92rem}
+.ticks li{display:flex;gap:8px;align-items:center}
+.ticks svg{color:var(--amber);flex:none}
+
+/* mock-up */
+.mock{position:relative;min-width:0}
+.browser{background:var(--paper);border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.55);overflow:hidden;color:var(--ink)}
+.chrome{display:flex;align-items:center;gap:7px;padding:11px 14px;background:#e7ecf3}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#c3ccd8;display:block}
+.chrome .url{margin-left:10px;flex:1;background:var(--paper);border-radius:6px;font:400 .75rem/1 var(--mono);color:var(--text);padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store{padding:14px;display:grid;gap:12px}
+.sk{background:#e9eef4;border-radius:6px}
+.store .topbar{display:flex;justify-content:space-between;align-items:center}
+.store .banner{height:120px;border-radius:10px;background:linear-gradient(135deg,#c9d6e6,#e6edf5);position:relative}
+.store .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.store .card{display:grid;gap:6px}
+.store .card .img{aspect-ratio:1/1;border-radius:8px;background:#dfe6ef}
+.pin{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--navy);font:700 .85rem/28px var(--mono);text-align:center;box-shadow:0 0 0 6px rgba(255,176,32,.28)}
+@media (prefers-reduced-motion:no-preference){.pin{animation:pulse 2.4s ease-in-out infinite}.pin:nth-of-type(2){animation-delay:.6s}.pin:nth-of-type(3){animation-delay:1.2s}}
+@keyframes pulse{50%{box-shadow:0 0 0 11px rgba(255,176,32,.12)}}
+.callouts{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.callouts li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-size:.92rem;color:var(--on-navy)}
+.callouts b{display:block;font-family:var(--body);font-weight:600}
+.callouts span.n{width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--navy);font:700 .85rem/28px var(--mono);text-align:center}
+.callouts small{color:var(--on-navy-muted);font-size:.85rem}
+
+/* stats */
+.stats{background:var(--mist);border-bottom:1px solid var(--line)}
+.stats .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:28px;padding-block:44px}
+.stat .num{font:800 clamp(2rem,4vw,2.7rem)/1 var(--display);color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat p{color:var(--text);margin-top:8px;font-size:.95rem}
+.src{font-size:.8rem;color:var(--text);padding-bottom:22px}
+.src a{color:var(--text)}
+
+section.band{padding-block:88px}
+section.band.mist{background:var(--mist)}
+.head{display:grid;gap:14px;max-width:760px;margin-bottom:44px}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:grid;gap:16px;align-content:start;background:var(--paper);min-width:0}
+.panel.good{border:2px solid var(--blue);box-shadow:var(--shadow)}
+.panel .tag{font:600 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.panel.bad .tag{color:var(--red)} .panel.good .tag{color:var(--blue)}
+.panel ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.panel li{display:grid;grid-template-columns:20px 1fr;gap:10px;color:var(--text)}
+.panel li svg{margin-top:3px}
+pre{margin:0;background:var(--navy);color:var(--on-navy);border-radius:10px;padding:16px;font:400 .82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre .del{color:#ffb4ab} pre .add{color:#9be9b8} pre .c{color:var(--on-navy-muted)}
+
+/* issues */
+.issues{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.issue{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:grid;gap:10px;align-content:start}
+.issue .ic{width:44px;height:44px;border-radius:12px;background:#e8effc;color:var(--blue);display:grid;place-items:center}
+.issue p{color:var(--text);font-size:.95rem}
+.issue .rule{font:600 .75rem/1 var(--mono);color:var(--text)}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+.steps li{counter-increment:s;border-top:3px solid var(--navy);padding-top:20px;display:grid;gap:10px;align-content:start}
+.steps li::before{content:"Step " counter(s);font:600 .78rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.steps p{color:var(--text)}
+.steps .time{font:500 .85rem/1 var(--mono);color:var(--ink)}
+
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:stretch}
+@media (max-width:1000px){.prices{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.prices{grid-template-columns:1fr}}
+.price{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:14px;position:relative}
+.price.pop{background:var(--navy);color:var(--on-navy);border-color:var(--navy);box-shadow:var(--shadow)}
+.price .badge{position:absolute;top:-12px;left:26px;background:var(--amber);color:var(--navy);font:700 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
+.price .amt{font:800 2.6rem/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.price .amt small{font:500 .95rem var(--body);opacity:.8}
+.price p.d{color:var(--text);font-size:.95rem}
+.price.pop p.d,.price.pop li{color:var(--on-navy-muted)}
+.price ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:.92rem;color:var(--text);flex:1}
+.price li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.price li svg{margin-top:4px;color:var(--green)}
+.price.pop li svg{color:var(--amber)}
+.price .btn{justify-content:center;margin-top:6px}
+.price .btn-ghost{border-color:var(--line);color:var(--ink)}
+.guar{margin-top:26px;display:flex;gap:12px;align-items:flex-start;color:var(--text);font-size:.95rem;max-width:760px}
+
+/* sample */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;min-width:640px;font-size:.94rem}
+caption{text-align:left;padding:16px 18px;font:600 .8rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text);border-bottom:1px solid var(--line)}
+th,td{padding:13px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .74rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--text);background:var(--mist)}
+tr:last-child td{border-bottom:0}
+.pri{display:inline-block;font:600 .72rem/1 var(--mono);padding:6px 8px;border-radius:999px;white-space:nowrap}
+.pri.h{background:#fde7e4;color:var(--red)} .pri.m{background:#fff1d6;color:#7a4b00}
+td code{font:500 .85rem var(--mono);background:var(--mist);padding:2px 6px;border-radius:5px}
+
+/* faq */
+.faq{display:grid;gap:12px;max-width:820px}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 20px}
+summary{cursor:pointer;list-style:none;padding:18px 0;font:600 1.05rem/1.4 var(--body);display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 1.4rem/1 var(--mono);color:var(--blue)}
+details[open] summary::after{content:"–"}
+details p{color:var(--text);padding-bottom:18px;max-width:68ch}
+
+/* cta */
+.cta{background:var(--navy);color:var(--on-navy);padding-block:84px}
+.cta .in{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+@media (max-width:860px){.cta .in{grid-template-columns:1fr}}
+.cta .lead{color:var(--on-navy-muted);margin-top:16px}
+.mailcard{background:var(--navy2);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:24px;display:grid;gap:14px;min-width:0}
+.mailcard .lbl{font:600 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.mailcard code{font:600 1.05rem/1.4 var(--mono);color:var(--on-navy);word-break:break-all;user-select:all}
+.mailcard .row{display:flex;gap:10px;flex-wrap:wrap}
+.mailcard .btn-line{padding:12px 16px}
+.mailcard .msg{min-height:1.4em;color:var(--on-navy-muted);font-size:.9rem}
+.mailcard ol{margin:0;padding-left:20px;color:var(--on-navy-muted);font-size:.92rem;display:grid;gap:4px}
+
+footer{background:#081629;color:var(--on-navy-muted);padding-block:36px;font-size:.88rem}
+footer .in{display:grid;gap:10px}
+footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--on-navy)}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="in">
+    <a class="logo" href="#top" aria-label="Fix-Ready Accessibility, back to top">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ffb020"/><circle cx="15" cy="8.5" r="2.6" fill="#0b1f3a"/><path d="M8 12.5h14M15 12.5v6.5l-3.6 6.2M15 19l3.6 6.2" stroke="#0b1f3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      Fix-Ready
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#problem">Why widgets fail</a></li>
+        <li><a href="#process">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#sample">Sample report</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-amber" href="#contact">Free scan</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="h1">
+    <div class="in">
+      <div>
+        <p class="kicker">Accessibility for Shopify stores</p>
+        <h1 id="h1" style="margin-top:16px">Your widget adds a menu. <em>We fix the code.</em></h1>
+        <p class="lead">Accessibility widgets sit on top of your store. The barriers that stop disabled shoppers from buying, and that lawsuits point to, are in your theme. We find them, fix them, and re-test, for a flat price.</p>
+        <div class="ctas">
+          <a class="btn btn-amber" href="#contact">Get your free homepage scan
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-line" href="#sample">See a sample report</a>
+        </div>
+        <ul class="ticks">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tested against WCAG 2.1 AA</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Fixed price, no retainer</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Fixes made in a duplicate theme</li>
+        </ul>
+      </div>
+
+      <div class="mock">
+        <div class="browser" aria-hidden="true">
+          <div class="chrome"><i></i><i></i><i></i><div class="url">yourstore.com</div></div>
+          <div class="store" style="position:relative">
+            <div class="topbar"><div class="sk" style="width:90px;height:14px"></div><div style="display:flex;gap:8px"><div class="sk" style="width:18px;height:18px;border-radius:50%"></div><div class="sk" style="width:18px;height:18px;border-radius:50%"></div></div></div>
+            <div class="banner"></div>
+            <div class="grid">
+              <div class="card"><div class="img"></div><div class="sk" style="height:9px"></div><div class="sk" style="height:9px;width:60%"></div></div>
+              <div class="card"><div class="img"></div><div class="sk" style="height:9px"></div><div class="sk" style="height:9px;width:60%"></div></div>
+              <div class="card"><div class="img"></div><div class="sk" style="height:9px"></div><div class="sk" style="height:9px;width:60%"></div></div>
+            </div>
+            <span class="pin" style="top:6px;right:4px">1</span>
+            <span class="pin" style="top:86px;left:22px">2</span>
+            <span class="pin" style="bottom:52px;left:46%">3</span>
+          </div>
+        </div>
+        <ol class="callouts" aria-label="Three typical problems we find on a store homepage">
+          <li><span class="n" aria-hidden="true">1</span><div><b>Cart icon has no name</b><small>A screen reader says only "link".</small></div></li>
+          <li><span class="n" aria-hidden="true">2</span><div><b>Banner text at 1.77:1 contrast</b><small>The minimum is 4.5:1, so low-vision shoppers can't read it.</small></div></li>
+          <li><span class="n" aria-hidden="true">3</span><div><b>Product images with no description</b><small>Blind shoppers can't tell what's for sale.</small></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats" aria-label="Website accessibility lawsuits, key figures">
+    <div class="in">
+      <div class="stat"><div class="num">~6,000</div><p>US website accessibility lawsuits projected for 2026, a record year.</p></div>
+      <div class="stat"><div class="num">~79%</div><p>of those lawsuits target online stores.</p></div>
+      <div class="stat"><div class="num">~1 in 4</div><p>sued websites already had an accessibility widget installed.</p></div>
+      <div class="stat"><div class="num">$1M</div><p>FTC fine in 2025 against a widget maker for overstating what its product does.</p></div>
+    </div>
+    <div class="in src">Sources: <a href="https://www.ecomback.com/ada-website-lawsuits-recap-report/q1-2026">EcomBack 2026 report</a>, <a href="https://www.curbcutaccessibility.com/blog/ada-website-lawsuits-2026-midyear/">CurbCut 2026 mid-year</a>, <a href="https://techcrunch.com/2025/01/03/ftc-orders-ai-accessibility-startup-accessibe-to-pay-1m-for-misleading-advertising">TechCrunch on the FTC order</a>. Figures are industry estimates.</div>
+  </div>
+
+  <section class="band" id="problem" aria-labelledby="h-problem">
+    <div class="in">
+      <div class="head">
+        <p class="kicker">Why widgets aren't enough</p>
+        <h2 id="h-problem">A widget changes how your store looks. It can't change how it's built.</h2>
+        <p class="lead">Screen readers, keyboards and voice control read your theme's code, not the widget's menu. If the code is broken, the experience is broken, whatever the widget says.</p>
+      </div>
+      <div class="compare">
+        <div class="panel bad">
+          <p class="tag">Accessibility widget only</p>
+          <h3>A toolbar on top of the same problems</h3>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#b42318" stroke-width="2.6" stroke-linecap="round"/></svg>Unlabelled links and buttons stay unlabelled</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#b42318" stroke-width="2.6" stroke-linecap="round"/></svg>Missing image descriptions stay missing</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#b42318" stroke-width="2.6" stroke-linecap="round"/></svg>Keyboard traps in pop-ups and sliders remain</li>
+          </ul>
+<pre aria-label="Code example: a cart link with no name"><span class="c">&lt;!-- Your theme today --&gt;</span>
+<span class="del">&lt;a href="/cart"&gt;
+  &lt;svg class="icon-cart"&gt;…&lt;/svg&gt;
+&lt;/a&gt;</span>
+<span class="c">Screen reader: "link"</span></pre>
+        </div>
+        <div class="panel good">
+          <p class="tag">Fix-Ready</p>
+          <h3>The barrier is removed at the source</h3>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#18794e" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Every link, button and form field gets a real name</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#18794e" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Images, colours and zoom meet WCAG 2.1 AA</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#18794e" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Re-tested by keyboard and screen reader afterwards</li>
+          </ul>
+<pre aria-label="Code example: the same cart link, fixed"><span class="c">&lt;!-- After the fix --&gt;</span>
+<span class="add">&lt;a href="/cart" aria-label="Cart, 2 items"&gt;
+  &lt;svg class="icon-cart" aria-hidden="true"&gt;…&lt;/svg&gt;
+&lt;/a&gt;</span>
+<span class="c">Screen reader: "Cart, 2 items, link"</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band mist" aria-labelledby="h-issues">
+    <div class="in">
+      <div class="head">
+        <p class="kicker">What we find most often</p>
+        <h2 id="h-issues">The four problems on almost every store we scan</h2>
+      </div>
+      <div class="issues">
+        <div class="issue"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><h3>Links with no name</h3><p>Logo, cart, banners and collection tiles announced only as "link".</p><p class="rule">WCAG 2.4.4 · 4.1.2</p></div>
+        <div class="issue"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></div><h3>Text people can't read</h3><p>Brand colours below the 4.5:1 contrast minimum, often on buttons and announcement bars.</p><p class="rule">WCAG 1.4.3</p></div>
+        <div class="issue"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 16l3.5-4 3 3 2-2 2.5 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></div><h3>Images with no description</h3><p>Hero banners and product photos with empty alt text, or just "Image".</p><p class="rule">WCAG 1.1.1</p></div>
+        <div class="issue"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 11h1M11 11h2M16 11h1M8 14.5h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>Keyboard traps and blocked zoom</h3><p>Hidden slides that take focus, pop-ups you can't leave, phones that can't zoom.</p><p class="rule">WCAG 2.1.2 · 1.4.4</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="process" aria-labelledby="h-process">
+    <div class="in">
+      <div class="head">
+        <p class="kicker">How it works</p>
+        <h2 id="h-process">From scan to fixed in about a week</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Free homepage scan</h3><p>Send your store address. You get the biggest problems on your homepage, plus one fix you can make yourself straight away.</p><p class="time">2 working days · free</p></li>
+        <li><h3>Full audit</h3><p>Home, collection, product and cart pages, checked with automated tests plus real keyboard and screen-reader testing. Every issue comes with the exact fix.</p><p class="time">3 working days</p></li>
+        <li><h3>Fixes and re-test</h3><p>With collaborator access, we fix your theme in a duplicate copy. You review and publish when you're happy, and we re-test everything.</p><p class="time">2–4 working days</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band mist" id="pricing" aria-labelledby="h-pricing">
+    <div class="in">
+      <div class="head">
+        <p class="kicker">Pricing · USD</p>
+        <h2 id="h-pricing">Flat prices. No contracts.</h2>
+        <p class="lead">Accessibility agencies often quote thousands. We focus only on Shopify themes, so the work is faster and the price is fixed.</p>
+      </div>
+      <div class="prices">
+        <div class="price"><h3>Homepage scan</h3><div class="amt">$0</div><p class="d">See where you stand.</p>
+          <ul><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Top issues on your homepage</li><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>One fix you can make today</li></ul>
+          <a class="btn btn-ghost" href="#contact">Get the free scan</a></div>
+        <div class="price"><h3>Full audit</h3><div class="amt">$149</div><p class="d">Know exactly what to fix.</p>
+          <ul><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>4 key page types</li><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Manual keyboard and screen-reader tests</li><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Written report with every fix</li></ul>
+          <a class="btn btn-ghost" href="#contact">Book an audit</a></div>
+        <div class="price pop"><span class="badge">Most popular</span><h3>Audit + fixes</h3><div class="amt">$499</div><p class="d">We do the work for you.</p>
+          <ul><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in the full audit</li><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>All fixes made in your theme</li><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Re-test and a before/after report</li></ul>
+          <a class="btn btn-amber" href="#contact">Get started</a></div>
+        <div class="price"><h3>Monthly check</h3><div class="amt">$49<small> /mo</small></div><p class="d">Stay accessible as you grow.</p>
+          <ul><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Monthly re-scan</li><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Checks after theme and app updates</li><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Cancel any time</li></ul>
+          <a class="btn btn-ghost" href="#contact">Ask about it</a></div>
+      </div>
+      <p class="guar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" stroke="#1a56db" stroke-width="2" fill="none"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#1a56db" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>You only pay after you've seen and agreed the plan. Fixes are made in a duplicate theme, so your live store is never touched until you choose to publish.</p>
+    </div>
+  </section>
+
+  <section class="band" id="sample" aria-labelledby="h-sample">
+    <div class="in">
+      <div class="head">
+        <p class="kicker">Sample report</p>
+        <h2 id="h-sample">Clear enough for you. Exact enough for your developer.</h2>
+        <p class="lead">From a real scan of a Shopify store selling guitar straps, with the store's name removed. Every line says what's wrong, who it affects, the rule, and the fix.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <caption>Store homepage and product page · WCAG 2.1 AA</caption>
+          <thead><tr><th scope="col">Issue</th><th scope="col">Who it affects</th><th scope="col">Priority</th><th scope="col">Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Email pop-up keeps keyboard focus behind it</td><td>Keyboard and screen-reader users</td><td><span class="pri h">High</span></td><td>Make it a real dialog, move focus in, close on Esc</td></tr>
+            <tr><td>No visible focus outline when tabbing</td><td>Keyboard users</td><td><span class="pri h">High</span></td><td>Add a clear <code>:focus-visible</code> outline</td></tr>
+            <tr><td>Grey option labels at 3.97:1 contrast</td><td>Low-vision shoppers</td><td><span class="pri m">Medium</span></td><td>Darken <code>#6d838e</code> to <code>#56676f</code></td></tr>
+            <tr><td>"Sold out" badge at 2.88:1 contrast</td><td>Low-vision shoppers</td><td><span class="pri m">Medium</span></td><td>Darker badge colour behind white text</td></tr>
+            <tr><td>2 images with no description</td><td>Screen-reader users</td><td><span class="pri m">Medium</span></td><td>Add alt text in Shopify admin</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band mist" id="faq" aria-labelledby="h-faq">
+    <div class="in">
+      <div class="head">
+        <p class="kicker">Questions</p>
+        <h2 id="h-faq">Common questions</h2>
+      </div>
+      <div class="faq">
+        <details><summary>I already have an accessibility app. Do I still need this?</summary><p>Usually, yes. Apps add a toolbar but can't rewrite your theme's code. In our scans, most stores with a widget installed still had unlabelled links, missing image descriptions or low-contrast text. You can keep the app if you like it; we fix what's underneath.</p></details>
+        <details><summary>Will this make my store lawsuit-proof?</summary><p>No one can honestly promise that, and you should be wary of anyone who does. Fixing real barriers to WCAG 2.1 AA is the strongest step you can take, and it helps real customers buy from you. This is a technical service, not legal advice.</p></details>
+        <details><summary>Do you need my password?</summary><p>Never. You add us as a collaborator from your Shopify admin, with access only to themes. You can remove it the moment we're done.</p></details>
+        <details><summary>Will the fixes change how my store looks?</summary><p>Barely. Most fixes are invisible: labels, descriptions and code structure. Where a colour fails contrast, we suggest the closest shade that passes and you approve it first.</p></details>
+        <details><summary>What if I update my theme later?</summary><p>Theme updates can undo fixes. The monthly check re-scans your store and tells you if anything has come back.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="contact" aria-labelledby="h-cta">
+    <div class="in">
+      <div>
+        <p class="kicker" style="color:var(--amber)">Free homepage scan</p>
+        <h2 id="h-cta" style="margin-top:14px">Find out what your widget is missing.</h2>
+        <p class="lead">Email your store's address. Within 2 working days you'll get your biggest issues and one fix you can make yourself. No call, no sign-up, no obligation.</p>
+      </div>
+      <div class="mailcard">
+        <p class="lbl">Email us your store address</p>
+        <code id="email">dhruvalsingh.builds@gmail.com</code>
+        <div class="row"><button class="btn btn-amber" id="copy" type="button">Copy email address</button></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <ol><li>Send your store's web address</li><li>Get your free scan within 2 working days</li><li>Decide if you want the full fix</li></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="row"><strong>Fix-Ready Accessibility</strong><span>Run by Dhruval Singh</span></div>
+    <p>Accessibility audits and theme fixes for Shopify stores, tested against WCAG 2.1 AA. A technical service, not legal advice. Shopify is a trademark of Shopify Inc.; we are independent and not affiliated.</p>
+    <p>This website passes its own automated accessibility check.</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('copy').addEventListener('click',function(){
+  var el=document.getElementById('email'),msg=document.getElementById('msg');
+  function sel(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='Selected. Press Ctrl+C or Cmd+C to copy.';}
+  try{navigator.clipboard.writeText(el.textContent).then(function(){msg.textContent='Email address copied.';},sel);}catch(e){sel();}
+});
+</script>
+</body>
+</html>
